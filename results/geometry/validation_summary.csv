@@ -1,0 +1,3 @@
+strategy,trials,passes,pass_rate_pct,median_crossing_time_s,median_final_progress_mm,median_input_energy_mj,worst_peak_stroke_mm
+fixed,16,0,0.0,nan,134.49521024042997,214.07615122329685,3.351083627269956
+optimized_load_aware,16,4,25.0,6.930833333333334,147.18898081923834,254.4581828805794,3.9471421315534094

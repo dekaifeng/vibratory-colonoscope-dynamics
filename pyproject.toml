@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibratory-colonoscope-dynamics"
+version = "0.1.0"
+description = "Reproducible dynamics and design-space study for a vibro-driven endoscope surrogate"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Feng Dekai"}]
+dependencies = ["numpy>=1.23", "scipy>=1.9", "matplotlib>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.6"]
+
+[project.scripts]
+vibro-colonoscope-study = "vibro_colonoscope.experiments:main"
+vibro-colonoscope-course-study = "vibro_colonoscope.course_experiments:main"
+vibro-colonoscope-geometry-study = "vibro_colonoscope.geometry_experiments:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

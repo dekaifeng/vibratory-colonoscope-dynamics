@@ -1,0 +1,2 @@
+frequency_hz,force_amplitude_n,average_speed_mmps,net_progress_mm,peak_body_speed_mmps,peak_stroke_mm,mean_input_power_mw,transport_efficiency_pct,stroke_limit_exceeded
+30.0,0.4,29.06323474719444,115.63346296055056,92.3455601050513,3.50220708123042,31.551942470862496,8.059830366158746,False
