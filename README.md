@@ -4,15 +4,22 @@
 
 | Milestone | Date | Scope |
 |---|---|---|
-| Original innovation-project context | Apr 2024 | Provincial student innovation project on an undriven vibrating colonoscope mechanism. |
-| Independent dynamics reconstruction and extension | Aug 2026 | Built and released the reduced-order simulation, parameter studies, robust-control comparison, tests, and documentation. |
+| Research and innovation experience | Apr 2024 | I worked on a provincial student innovation project concerning an undriven vibrating colonoscope mechanism. |
+| Public implementation and extension | Aug 2026 | I independently built and released the reduced-order simulation, parameter studies, robust-control comparison, tests, and documentation. |
 
-These dates distinguish the original innovation project from the later public portfolio build; the GitHub repository date refers only to the independent reconstruction and extension.
+The repository develops the engineering problem I worked on in 2024 into a documented public simulation; its code, parameter studies, tests, and result artifacts were independently implemented for this release.
 
 A reproducible one-dimensional digital prototype for studying inertial
 vibration propulsion under asymmetric, velocity-dependent friction. The model
 represents a smooth endoscope/capsule surrogate containing a driven internal
 mass, coupled spring-damper, and compliant travel stops.
+
+> **My contribution and validation boundary:** I implemented the nonlinear 1D
+> dynamics, friction and contact models, parameter sweeps, robustness studies,
+> load-aware control comparison, planar-centerline extension, tests, and figures
+> in this public version. It uses illustrative and synthetic parameters and is
+> evaluated in simulation; hardware, anatomical, animal, human, clinical, and
+> safety validation are outside the repository scope.
 
 ## Scope
 
@@ -119,4 +126,5 @@ vibro-colonoscope-geometry-study --output-dir results/geometry
   along arc length; it does not solve transverse contact or tissue mechanics.
 - No contact pressure, tether, fluid, hardware, animal, human, clinical, or
   safety validation.
-- This repository is research/education software, not a medical device.
+- The repository is an engineering simulation and does not make medical-device
+  or clinical-performance claims.
