@@ -1,5 +1,14 @@
 # Vibratory Colonoscope Dynamics
 
+## Project timeline and provenance
+
+| Milestone | Date | Scope |
+|---|---|---|
+| Original innovation-project context | Apr 2024 | Provincial student innovation project on an undriven vibrating colonoscope mechanism. |
+| Independent dynamics reconstruction and extension | Aug 2026 | Built and released the reduced-order simulation, parameter studies, robust-control comparison, tests, and documentation. |
+
+These dates distinguish the original innovation project from the later public portfolio build; the GitHub repository date refers only to the independent reconstruction and extension.
+
 A reproducible one-dimensional digital prototype for studying inertial
 vibration propulsion under asymmetric, velocity-dependent friction. The model
 represents a smooth endoscope/capsule surrogate containing a driven internal
