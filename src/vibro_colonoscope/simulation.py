@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -33,6 +34,10 @@ def simulate(
     config: SimulationConfig | None = None,
     course: Course | CenterlineCourse | None = None,
     policy: ExcitationPolicy | None = None,
+    *,
+    rtol: float = 2e-7,
+    atol: float = 1e-9,
+    max_step_s: float | None = None,
 ) -> SimulationResult:
     device = Device() if device is None else device
     friction = Friction() if friction is None else friction
@@ -42,6 +47,10 @@ def simulate(
     friction.validate()
     actuation.validate()
     config.validate()
+    if any(not math.isfinite(value) or value <= 0 for value in (rtol, atol)):
+        raise ValueError("integration tolerances must be finite and positive")
+    if max_step_s is not None and (not math.isfinite(max_step_s) or max_step_s <= 0):
+        raise ValueError("max_step_s must be finite and positive")
     if course is not None:
         course.validate()
     policy = FixedExcitation.from_actuation(actuation) if policy is None else policy
@@ -70,9 +79,10 @@ def simulate(
         (0.0, config.duration_s),
         np.zeros(4),
         t_eval=time_s,
-        rtol=2e-7,
-        atol=1e-9,
-        max_step=min(1.0 / (60.0 * policy.frequency_hz), 0.001),
+        rtol=rtol,
+        atol=atol,
+        max_step=(min(1.0 / (60.0 * policy.frequency_hz), 0.001)
+                  if max_step_s is None else max_step_s),
     )
     if not solution.success or not np.all(np.isfinite(solution.y)):
         raise RuntimeError(f"integration failed: {solution.message}")

@@ -1,0 +1,77 @@
+{
+  "trial": 3,
+  "validation_seed": 20260914,
+  "policy": {
+    "base_amplitude_n": 0.4,
+    "boost_amplitude_n": 0.48,
+    "frequency_hz": 30.0,
+    "phase_rad": 0.0,
+    "load_onset_n": 0.025,
+    "full_boost_load_n": 0.07
+  },
+  "scenario": {
+    "friction_scale": 1.0167522905622035,
+    "primary_bend_scale": 1.2526534152748416,
+    "secondary_bend_scale": 0.7891606517278056,
+    "wavelength_scale": 0.9845947790094107,
+    "curvature_drag_scale": 1.0205286973430245,
+    "mean_fold_scale": 1.1658417778627026
+  },
+  "settings": [
+    {
+      "setting": "reference",
+      "sample_rate_hz": 600,
+      "rtol": 2e-07,
+      "atol": 1e-09,
+      "max_step_s": 0.0005555555555555556,
+      "passed": false,
+      "crossing_time_s": null,
+      "final_progress_mm": 142.72628778575518,
+      "maximum_backward_slip_mm": 0.6900247181643505,
+      "peak_stroke_mm": 3.947142131553413,
+      "input_energy_mj": 257.62108634737166,
+      "mean_command_amplitude_n": 0.43656578819129793,
+      "boost_duty_pct": 68.88835991430612,
+      "stroke_limit_exceeded": false,
+      "frequency_hz": 30.0,
+      "stroke_margin_mm": 0.05285786844658702
+    },
+    {
+      "setting": "tight_integration",
+      "sample_rate_hz": 600,
+      "rtol": 2e-08,
+      "atol": 1e-10,
+      "max_step_s": 0.0002777777777777778,
+      "passed": false,
+      "crossing_time_s": null,
+      "final_progress_mm": 142.72629469796055,
+      "maximum_backward_slip_mm": 0.6900248911975151,
+      "peak_stroke_mm": 3.9471424985697476,
+      "input_energy_mj": 257.62108996507976,
+      "mean_command_amplitude_n": 0.4365657905052921,
+      "boost_duty_pct": 68.88835991430612,
+      "stroke_limit_exceeded": false,
+      "frequency_hz": 30.0,
+      "stroke_margin_mm": 0.05285750143025236
+    },
+    {
+      "setting": "dense_output",
+      "sample_rate_hz": 2400,
+      "rtol": 2e-08,
+      "atol": 1e-10,
+      "max_step_s": 0.0002777777777777778,
+      "passed": false,
+      "crossing_time_s": null,
+      "final_progress_mm": 142.72629469796055,
+      "maximum_backward_slip_mm": 0.690057151651954,
+      "peak_stroke_mm": 3.9497520735852913,
+      "input_energy_mj": 261.60852815435743,
+      "mean_command_amplitude_n": 0.436558259404927,
+      "boost_duty_pct": 68.88875662162967,
+      "stroke_limit_exceeded": false,
+      "frequency_hz": 30.0,
+      "stroke_margin_mm": 0.050247926414708655
+    }
+  ],
+  "boundary": "single retained worst-stroke case; no hardware or global convergence claim"
+}
