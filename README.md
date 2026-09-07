@@ -1,5 +1,8 @@
 # Vibratory Colonoscope Dynamics
 
+Study vibration-driven propulsion, control tradeoffs and constraint margins.
+[Reproduce](#reproduce) · [numerical and margin checks](docs/constraint_margin.md).
+
 ## Project timeline and provenance
 
 | Milestone | Date | Scope |
@@ -95,6 +98,12 @@ The controller gains 12.69 mm of median progress but uses about 18.9% more
 median mechanical input energy. Its worst simulated stroke is 3.947 mm, only
 0.053 mm below the nominal limit, so this result is not presented as a
 hardware-ready controller. See the [optimization protocol and limitations](docs/geometry_optimization.md).
+
+The tuning code now accepts an explicit minimum training stroke margin and
+rejects the study if every candidate is infeasible. Validation summaries include
+95% Wilson intervals and minimum observed stroke margins. The historical 4/16
+pass rate has a 95% interval of approximately 10.2–49.5%, under the synthetic
+scenario sampling assumptions. Historical controller and trial tables remain unchanged.
 
 The project is motivated by published work showing that friction modelling and
 excitation parameters are central to vibro-driven gastrointestinal robot

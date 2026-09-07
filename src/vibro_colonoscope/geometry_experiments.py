@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -98,8 +99,13 @@ def candidate_policies() -> list[LoadAwareExcitation]:
     ]
 
 
-def _score(rows: list[dict[str, object]]) -> tuple[float, float, float]:
-    feasible = [row for row in rows if not bool(row["stroke_limit_exceeded"])]
+def _score(
+    rows: list[dict[str, object]], minimum_stroke_margin_mm: float = 0.0
+) -> tuple[float, float, float]:
+    feasible = [row for row in rows if (
+        not bool(row["stroke_limit_exceeded"])
+        and float(row["peak_stroke_mm"]) <= Device().stroke_limit_m * 1000 - minimum_stroke_margin_mm
+    )]
     if len(feasible) != len(rows):
         return (-1.0, -1.0, -float("inf"))
     return (
@@ -113,8 +119,12 @@ def tune_policy(
     scenarios: list[tuple[CenterlineCourse, Friction, dict[str, float]]],
     config: SimulationConfig,
     policies: list[LoadAwareExcitation] | None = None,
+    minimum_stroke_margin_mm: float = 0.0,
 ) -> tuple[LoadAwareExcitation, list[dict[str, object]]]:
     device = Device()
+    if (not scenarios or not math.isfinite(minimum_stroke_margin_mm)
+            or not 0 <= minimum_stroke_margin_mm < device.stroke_limit_m * 1000):
+        raise ValueError("require scenarios and a finite margin smaller than the stroke limit")
     candidates = candidate_policies() if policies is None else policies
     candidate_rows: list[dict[str, object]] = []
     best_policy: LoadAwareExcitation | None = None
@@ -126,7 +136,7 @@ def tune_policy(
                 device=device, friction=friction, config=config, course=course, policy=policy
             )
             trial_rows.append(course_metrics(result, device, course, policy))
-        score = _score(trial_rows)
+        score = _score(trial_rows, minimum_stroke_margin_mm)
         candidate_rows.append(
             {
                 "candidate_id": candidate_id,
@@ -137,9 +147,13 @@ def tune_policy(
                 "training_median_progress_mm": score[1],
                 "training_median_energy_mj": -score[2],
                 "stroke_feasible": score[0] >= 0.0,
+                "minimum_required_margin_mm": minimum_stroke_margin_mm,
+                "worst_training_margin_mm": device.stroke_limit_m * 1000 - max(
+                    float(row["peak_stroke_mm"]) for row in trial_rows
+                ),
             }
         )
-        if score > best_score:
+        if score[0] >= 0 and score > best_score:
             best_score = score
             best_policy = policy
     if best_policy is None:
@@ -171,15 +185,39 @@ def evaluate_policies(
     return rows
 
 
-def _summary(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+def wilson_interval(passes: int, trials: int) -> tuple[float, float]:
+    if trials <= 0 or not 0 <= passes <= trials:
+        raise ValueError("require 0 <= passes <= positive trials")
+    z = 1.959963984540054
+    rate = passes / trials
+    denominator = 1 + z * z / trials
+    center = (rate + z * z / (2 * trials)) / denominator
+    radius = z * math.sqrt(rate * (1 - rate) / trials + z * z / (4 * trials**2)) / denominator
+    return max(0.0, center - radius), min(1.0, center + radius)
+
+
+def _summary(
+    rows: list[dict[str, object]], required_margin_mm: float = 0.0
+) -> list[dict[str, object]]:
     output = []
     for label in ("fixed", "optimized_load_aware"):
         selected = [row for row in rows if row["strategy"] == label]
         crossings = [float(row["crossing_time_s"]) for row in selected if bool(row["passed"])]
+        low, high = wilson_interval(sum(bool(row["passed"]) for row in selected), len(selected))
         output.append(
             {
                 "strategy": label,
                 "trials": len(selected),
+                "required_margin_mm": required_margin_mm,
+                "margin_violations": sum(
+                    float(row["peak_stroke_mm"]) > Device().stroke_limit_m * 1000 - required_margin_mm
+                    for row in selected
+                ),
+                "pass_rate_95ci_low_pct": 100 * low,
+                "pass_rate_95ci_high_pct": 100 * high,
+                "minimum_stroke_margin_mm": Device().stroke_limit_m * 1000 - max(
+                    float(row["peak_stroke_mm"]) for row in selected
+                ),
                 "passes": sum(bool(row["passed"]) for row in selected),
                 "pass_rate_pct": 100.0 * np.mean([bool(row["passed"]) for row in selected]),
                 "median_crossing_time_s": float(np.median(crossings)) if crossings else float("nan"),
@@ -263,6 +301,7 @@ def run(
     validation_seed: int = 20260914,
     config: SimulationConfig | None = None,
     policies: list[LoadAwareExcitation] | None = None,
+    minimum_stroke_margin_mm: float = 0.0,
 ) -> None:
     if training_trials <= 0 or validation_trials <= 0 or training_seed == validation_seed:
         raise ValueError("trial counts must be positive and train/validation seeds must differ")
@@ -274,11 +313,13 @@ def run(
     validation_rng = np.random.default_rng(validation_seed)
     training = [sample_geometry_scenario(train_rng) for _ in range(training_trials)]
     validation = [sample_geometry_scenario(validation_rng) for _ in range(validation_trials)]
-    selected, candidate_rows = tune_policy(training, config, policies)
+    selected, candidate_rows = tune_policy(training, config, policies, minimum_stroke_margin_mm)
     validation_rows = evaluate_policies(validation, config, selected)
     _write_rows(output_dir / "training_candidates.csv", candidate_rows)
     _write_rows(output_dir / "validation_trials.csv", validation_rows)
-    _write_rows(output_dir / "validation_summary.csv", _summary(validation_rows))
+    _write_rows(
+        output_dir / "validation_summary.csv", _summary(validation_rows, minimum_stroke_margin_mm)
+    )
     _write_rows(
         output_dir / "selected_controller.csv",
         [
@@ -290,6 +331,7 @@ def run(
                 "full_boost_load_n": selected.full_boost_load_n,
                 "training_seed": training_seed,
                 "validation_seed": validation_seed,
+                "minimum_training_stroke_margin_mm": minimum_stroke_margin_mm,
             }
         ],
     )
@@ -321,6 +363,7 @@ def main() -> None:
     parser.add_argument("--validation-trials", type=int, default=16)
     parser.add_argument("--training-seed", type=int, default=20260814)
     parser.add_argument("--validation-seed", type=int, default=20260914)
+    parser.add_argument("--minimum-stroke-margin-mm", type=float, default=0.0)
     arguments = parser.parse_args()
     run(
         arguments.output_dir,
@@ -328,6 +371,7 @@ def main() -> None:
         validation_trials=arguments.validation_trials,
         training_seed=arguments.training_seed,
         validation_seed=arguments.validation_seed,
+        minimum_stroke_margin_mm=arguments.minimum_stroke_margin_mm,
     )
 
 
