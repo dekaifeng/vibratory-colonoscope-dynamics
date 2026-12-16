@@ -14,6 +14,7 @@ planar centerlines.
 - Frequency–amplitude design-space sweep with stroke-margin selection and +/-20% friction sensitivity analysis.
 - Folded-course resistance surrogate comparing fixed excitation against load-aware amplitude scheduling across 24 paired scenarios.
 - Planar harmonic-heading centerline whose local curvature drives axial resistance, with separate training and frozen validation scenario sets.
+- Stick-slip regime and bifurcation sweep across excitation frequency and friction asymmetry, paired with an online extremum-seeking frequency-tracking controller (`AdaptiveExcitation`) evaluated under mid-run friction drift.
 
 ## Nominal Operating Point and Design Space
 
@@ -79,6 +80,38 @@ for the tuning protocol and candidate table.
 
 ![Planar centerline traversal](results/geometry/figures/centerline_traversal.png)
 
+## Stick-Slip Regime Map and Adaptive Frequency Tracking
+
+Sweeping 285 combinations of excitation frequency (`10–46 Hz`) and friction
+asymmetry ratio (`0.6–2.0`) at `0.25 N` maps four steady-state locomotion
+regimes: **backward slip** (`81` points, `-80.15` to `-1.42 mm/s`), **stalled**
+(`18` points, `-0.21` to `0.88 mm/s`), stroke-safe **periodic forward
+progression** (`120` points, `1.64` to `29.68 mm/s`), and **high-speed
+vibro-impact stick-slip** (`66` points, `1.12` to `80.83 mm/s`, crossing the
+4.00 mm end-stop boundary near `23–24 Hz`).
+
+To handle off-resonance startup and mid-run friction shifts without reading the
+local environment resistance directly, `AdaptiveExcitation` measures realized
+displacement rate and peak oscillator stroke over `0.25 s` windows and adjusts
+excitation frequency online within `[26, 48] Hz` using stroke-safe backoff.
+Across 12 paired drifting-friction courses (`1.6–2.2x` mid-course friction surge
+followed by `0.7–0.9x` low-friction recovery, `7 s` horizon, `150 mm` target):
+
+| Strategy | Passes | Pass rate | Median progress | Median speed | Worst stroke | Median energy | Median peak wall force |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fixed 40 Hz (0.40 N) | 0/12 | 0.0% | 92.74 mm | 13.25 mm/s | 2.26 mm | 137.53 mJ | 0.318 N |
+| Load-aware 40 Hz (0.40–0.48 N) | 0/12 | 0.0% | 97.21 mm | 13.89 mm/s | 2.26 mm | 147.96 mJ | 0.320 N |
+| Adaptive frequency tracker (0.40 N) | **12/12** | **100.0%** | **165.19 mm** | **23.60 mm/s** | 2.77 mm | 253.93 mJ | 0.333 N |
+
+Online frequency tracking raises median progression speed by 78.1% over fixed
+detuned excitation while staying well within the 4.00 mm stroke limit (2.77 mm
+worst stroke), at the cost of 84.6% higher median input energy and 4.6% higher
+median peak wall force. Full sweep and trial tables are saved in
+[`results/regime_map.csv`](results/regime_map.csv) and
+[`results/adaptive_benchmark_summary.csv`](results/adaptive_benchmark_summary.csv).
+
+![Stick-slip regime map and online adaptive frequency tracking](results/regime_map_and_adaptive.png)
+
 ## Quick Start
 
 ```bash
@@ -94,6 +127,7 @@ To regenerate the CSV outputs and figures individually:
 vibro-colonoscope-study --output-dir results
 vibro-colonoscope-course-study --output-dir results/course
 vibro-colonoscope-geometry-study --output-dir results/geometry
+vibro-colonoscope-regime-study --output-dir results --trials 12
 ```
 
 ## Documentation and References
