@@ -38,14 +38,7 @@ def simulate(
     friction = Friction() if friction is None else friction
     actuation = Actuation() if actuation is None else actuation
     config = SimulationConfig() if config is None else config
-    device.validate()
-    friction.validate()
-    actuation.validate()
-    config.validate()
-    if course is not None:
-        course.validate()
     policy = FixedExcitation.from_actuation(actuation) if policy is None else policy
-    policy.validate()
     count = round(config.duration_s * config.sample_rate_hz) + 1
     time_s = np.linspace(0.0, config.duration_s, count)
 
@@ -90,7 +83,7 @@ def simulate(
             for time, load, velocity in zip(time_s, loads, velocities)
         ]
     )
-    resistance = np.array([friction_force(value, friction) for value in solution.y[1]])
+    resistance = np.array([friction_force(value, friction) for value in velocities])
     environment_force = np.array(
         [
             0.0 if course is None else course.resistance_force(position, velocity)

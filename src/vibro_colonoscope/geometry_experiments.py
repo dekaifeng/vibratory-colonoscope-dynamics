@@ -39,9 +39,9 @@ def sample_geometry_scenario(
     rng: np.random.Generator,
 ) -> tuple[CenterlineCourse, Friction, dict[str, float]]:
     base = CenterlineCourse()
-    primary_scale = float(rng.uniform(0.75, 1.30))
-    secondary_scale = float(rng.uniform(0.70, 1.35))
-    wavelength_scale = float(rng.uniform(0.90, 1.10))
+    primary_scale = rng.uniform(0.75, 1.30)
+    secondary_scale = rng.uniform(0.70, 1.35)
+    wavelength_scale = rng.uniform(0.90, 1.10)
     bends = (
         replace(
             base.centerline.bends[0],
@@ -55,20 +55,20 @@ def sample_geometry_scenario(
             heading_amplitude_rad=(
                 base.centerline.bends[1].heading_amplitude_rad * secondary_scale
             ),
-            phase_rad=base.centerline.bends[1].phase_rad + float(rng.uniform(-0.35, 0.35)),
+            phase_rad=base.centerline.bends[1].phase_rad + rng.uniform(-0.35, 0.35),
         ),
     )
     fold_scales = rng.uniform(0.70, 1.35, len(base.folds))
     folds = tuple(
         Fold(
-            fold.center_m + float(rng.uniform(-0.003, 0.003)),
-            fold.width_m * float(rng.uniform(0.85, 1.15)),
+            fold.center_m + rng.uniform(-0.003, 0.003),
+            fold.width_m * rng.uniform(0.85, 1.15),
             fold.peak_drag_n * float(scale),
         )
         for fold, scale in zip(base.folds, fold_scales)
     )
-    curvature_scale = float(rng.uniform(0.75, 1.30))
-    friction_scale = float(rng.uniform(0.80, 1.25))
+    curvature_scale = rng.uniform(0.75, 1.30)
+    friction_scale = rng.uniform(0.80, 1.25)
     course = replace(
         base,
         centerline=Centerline(bends),
@@ -99,13 +99,12 @@ def candidate_policies() -> list[LoadAwareExcitation]:
 
 
 def _score(rows: list[dict[str, object]]) -> tuple[float, float, float]:
-    feasible = [row for row in rows if not bool(row["stroke_limit_exceeded"])]
-    if len(feasible) != len(rows):
+    if any(row["stroke_limit_exceeded"] for row in rows):
         return (-1.0, -1.0, -float("inf"))
     return (
-        float(np.mean([bool(row["passed"]) for row in rows])),
-        float(np.median([float(row["final_progress_mm"]) for row in rows])),
-        -float(np.median([float(row["input_energy_mj"]) for row in rows])),
+        float(np.mean([row["passed"] for row in rows])),
+        float(np.median([row["final_progress_mm"] for row in rows])),
+        -float(np.median([row["input_energy_mj"] for row in rows])),
     )
 
 
@@ -175,21 +174,21 @@ def _summary(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     output = []
     for label in ("fixed", "optimized_load_aware"):
         selected = [row for row in rows if row["strategy"] == label]
-        crossings = [float(row["crossing_time_s"]) for row in selected if bool(row["passed"])]
+        crossings = [row["crossing_time_s"] for row in selected if row["passed"]]
         output.append(
             {
                 "strategy": label,
                 "trials": len(selected),
-                "passes": sum(bool(row["passed"]) for row in selected),
-                "pass_rate_pct": 100.0 * np.mean([bool(row["passed"]) for row in selected]),
+                "passes": sum(row["passed"] for row in selected),
+                "pass_rate_pct": 100.0 * np.mean([row["passed"] for row in selected]),
                 "median_crossing_time_s": float(np.median(crossings)) if crossings else float("nan"),
                 "median_final_progress_mm": float(
-                    np.median([float(row["final_progress_mm"]) for row in selected])
+                    np.median([row["final_progress_mm"] for row in selected])
                 ),
                 "median_input_energy_mj": float(
-                    np.median([float(row["input_energy_mj"]) for row in selected])
+                    np.median([row["input_energy_mj"] for row in selected])
                 ),
-                "worst_peak_stroke_mm": max(float(row["peak_stroke_mm"]) for row in selected),
+                "worst_peak_stroke_mm": max(row["peak_stroke_mm"] for row in selected),
             }
         )
     return output
@@ -235,11 +234,11 @@ def _plot_validation(rows: list[dict[str, object]], output: Path) -> None:
     labels = ("fixed", "optimized_load_aware")
     display = ("fixed", "optimized")
     pass_rates = [
-        100.0 * np.mean([bool(row["passed"]) for row in rows if row["strategy"] == label])
+        100.0 * np.mean([row["passed"] for row in rows if row["strategy"] == label])
         for label in labels
     ]
     energies = [
-        [float(row["input_energy_mj"]) for row in rows if row["strategy"] == label]
+        [row["input_energy_mj"] for row in rows if row["strategy"] == label]
         for label in labels
     ]
     figure, axes = plt.subplots(1, 2, figsize=(9, 4))
