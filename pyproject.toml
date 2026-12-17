@@ -18,6 +18,7 @@ dev = ["pytest>=7", "ruff>=0.6"]
 vibro-colonoscope-study = "vibro_colonoscope.experiments:main"
 vibro-colonoscope-course-study = "vibro_colonoscope.course_experiments:main"
 vibro-colonoscope-geometry-study = "vibro_colonoscope.geometry_experiments:main"
+vibro-colonoscope-regime-study = "vibro_colonoscope.regime_map:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

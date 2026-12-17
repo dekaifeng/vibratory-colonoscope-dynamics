@@ -15,10 +15,10 @@ specified stroke. `F_f` is a smooth direction-dependent Stribeck model with
 static, Coulomb, viscous, and low-velocity regularization terms. Higher reverse
 than forward friction breaks symmetry and permits net inertial locomotion.
 
-The default values are illustrative engineering parameters. They are selected
-to exercise the model and design workflow; they are not measurements of human
-or animal tissue. Exact zero-velocity sticking, tissue deformation, contact
-pressure, tether drag, and curved anatomy remain outside Phase 1.
+The default parameters are illustrative engineering values chosen to exercise
+the model and design workflow rather than biological tissue measurements. Exact
+zero-velocity sticking, tissue deformation, contact pressure, and tether drag
+are outside the scope of this 1D model.
 
 ## Reported quantities
 
@@ -34,15 +34,12 @@ pressure, tether drag, and curved anatomy remain outside Phase 1.
   and maximizes average forward speed among those candidates. The exact limit
   is still reported separately for every simulated point.
 
-## Phase 2 extension
+## Course and centerline extensions
 
-The coupled body/oscillator equations and Phase 1 parameters are retained.
-Phase 2 optionally adds a position-dependent resistance term and replaces the
-constant-amplitude sinusoid with an excitation-policy interface. See the
-[folded-course protocol](course_study.md) for its equations, paired scenario
-design, pass criterion, and interpretation limits.
-
-Phase 3 derives the distributed component from the absolute curvature of an
-explicit planar centerline. The body still has one axial degree of freedom
-parameterized by centerline arc length. Equations, tuning protocol, and limits
-are documented in the [geometry optimization note](geometry_optimization.md).
+The coupled body/oscillator equations and nominal parameters are shared across
+all studies. The folded-course study adds a position-dependent resistance term
+and replaces the constant-amplitude sinusoid with an excitation-policy
+interface (see [course_study.md](course_study.md)). The centerline study derives
+the distributed resistance component from the absolute curvature of a planar
+harmonic-heading path while keeping the body on a single arc-length degree of
+freedom (see [geometry_optimization.md](geometry_optimization.md)).

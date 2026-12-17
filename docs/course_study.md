@@ -1,8 +1,7 @@
 # Folded-course study
 
-Phase 2 adds a synthetic one-dimensional course to test whether the selected
-Phase 1 operating point remains useful when resistance changes with position.
-It is an engineering stress test, not a reconstructed colon.
+This study adds a one-dimensional spatially varying course to test whether the
+nominal operating point remains effective under position-dependent resistance.
 
 ## Environment
 
@@ -22,13 +21,12 @@ anatomical measurements.
 
 ## Excitation strategies
 
-- **Fixed:** the Phase 1 point, 30 Hz and 0.40 N, is held throughout.
+- **Fixed:** the nominal point, 30 Hz and 0.40 N, is held throughout.
 - **Load-aware:** frequency and phase remain continuous while amplitude rises
-  smoothly from 0.40 N to at most 0.48 N as estimated local load increases.
+  smoothly from 0.40 N to at most 0.48 N as local load increases.
 
-The load-aware strategy uses direct access to the simulated load profile. It
-demonstrates scheduling logic and does not claim a realizable tissue-force
-observer or closed-loop medical controller.
+The load-aware strategy reads the simulated load profile directly; designing a
+load observer is left for future work.
 
 ## Paired scenario protocol
 
@@ -40,8 +38,5 @@ mass never exceeds the 4 mm stroke limit.
 
 The study reports target completion, crossing time, final progress, maximum
 backward slip, mechanical input energy, amplitude boost duty, and stroke. A
-missing crossing time is written as `NaN` only for failed trials. This is an
-explicit not-applicable value rather than a numerical integration failure.
-
-No statistical confidence claim is made from 24 synthetic trials. The result
-is a paired sensitivity study for this model and parameter range only.
+missing crossing time is written as `NaN` for trials that do not reach the
+150 mm target within 7 s.

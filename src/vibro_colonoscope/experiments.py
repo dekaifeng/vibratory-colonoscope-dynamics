@@ -45,11 +45,11 @@ def _plot_sweep(
     selected: dict[str, float | bool],
     output: Path,
 ) -> None:
-    frequencies = sorted({float(row["frequency_hz"]) for row in rows})
-    amplitudes = sorted({float(row["force_amplitude_n"]) for row in rows})
+    frequencies = sorted({row["frequency_hz"] for row in rows})
+    amplitudes = sorted({row["force_amplitude_n"] for row in rows})
     speed = np.ma.array(
-        [float(row["average_speed_mmps"]) for row in rows],
-        mask=[bool(row["stroke_limit_exceeded"]) for row in rows],
+        [row["average_speed_mmps"] for row in rows],
+        mask=[row["stroke_limit_exceeded"] for row in rows],
         dtype=float,
     ).reshape(len(amplitudes), len(frequencies))
     figure, axis = plt.subplots(figsize=(8, 4.8))
@@ -63,8 +63,8 @@ def _plot_sweep(
     figure.colorbar(image, ax=axis, label="average forward speed (mm/s)")
     axis.set(xlabel="frequency (Hz)", ylabel="force amplitude (N)", title="Design-space sweep")
     axis.scatter(
-        float(selected["frequency_hz"]),
-        float(selected["force_amplitude_n"]),
+        selected["frequency_hz"],
+        selected["force_amplitude_n"],
         marker="*",
         s=180,
         color="tab:red",
@@ -108,13 +108,12 @@ def run(
     feasible = [
         row
         for row in sweep_rows
-        if not bool(row["stroke_limit_exceeded"])
-        and float(row["peak_stroke_mm"]) <= design_limit_mm
+        if not row["stroke_limit_exceeded"] and row["peak_stroke_mm"] <= design_limit_mm
     ]
-    best = max(feasible, key=lambda row: float(row["average_speed_mmps"]))
+    best = max(feasible, key=lambda row: row["average_speed_mmps"])
     _write_rows(output_dir / "design_space.csv", sweep_rows)
     _plot_sweep(sweep_rows, best, figure_dir / "design_space.png")
-    best_actuation = Actuation(float(best["force_amplitude_n"]), float(best["frequency_hz"]))
+    best_actuation = Actuation(best["force_amplitude_n"], best["frequency_hz"])
     robustness_rows = []
     for scale in (0.8, 1.0, 1.2):
         varied = replace(

@@ -59,13 +59,13 @@ def _scaled_friction(base: Friction, scale: float) -> Friction:
 
 def sample_scenario(rng: np.random.Generator) -> tuple[Course, Friction, dict[str, float]]:
     base_course = Course()
-    friction_scale = float(rng.uniform(0.80, 1.25))
-    curvature_scale = float(rng.uniform(0.75, 1.35))
+    friction_scale = rng.uniform(0.80, 1.25)
+    curvature_scale = rng.uniform(0.75, 1.35)
     fold_scales = rng.uniform(0.70, 1.40, len(base_course.folds))
     folds = tuple(
         Fold(
-            center_m=fold.center_m + float(rng.uniform(-0.003, 0.003)),
-            width_m=fold.width_m * float(rng.uniform(0.85, 1.15)),
+            center_m=fold.center_m + rng.uniform(-0.003, 0.003),
+            width_m=fold.width_m * rng.uniform(0.85, 1.15),
             peak_drag_n=fold.peak_drag_n * float(scale),
         )
         for fold, scale in zip(base_course.folds, fold_scales)
@@ -143,18 +143,18 @@ def _plot_trajectories(
 def _plot_summary(rows: list[dict[str, object]], output: Path) -> None:
     labels = ["fixed", "load_aware"]
     pass_rates = [
-        100.0 * np.mean([bool(row["passed"]) for row in rows if row["strategy"] == label])
+        100.0 * np.mean([row["passed"] for row in rows if row["strategy"] == label])
         for label in labels
     ]
     progress = [
-        [float(row["final_progress_mm"]) for row in rows if row["strategy"] == label]
+        [row["final_progress_mm"] for row in rows if row["strategy"] == label]
         for label in labels
     ]
     figure, axes = plt.subplots(1, 2, figsize=(9, 4))
     axes[0].bar(["fixed", "load-aware"], pass_rates, color=["tab:blue", "tab:orange"])
     axes[0].set(ylabel="pass rate (%)", ylim=(0, 105), title="Target completion")
     axes[1].boxplot(progress, tick_labels=["fixed", "load-aware"], patch_artist=True)
-    axes[1].set(ylabel="final progress (mm)", title="Deterministic scenario set")
+    axes[1].set(ylabel="final progress (mm)", title="Paired scenario set")
     for axis in axes:
         axis.grid(axis="y", alpha=0.3)
     figure.tight_layout()
@@ -166,21 +166,21 @@ def _summary_rows(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     summary: list[dict[str, object]] = []
     for label in ("fixed", "load_aware"):
         selected = [row for row in rows if row["strategy"] == label]
-        crossing = [float(row["crossing_time_s"]) for row in selected if bool(row["passed"])]
+        crossing = [row["crossing_time_s"] for row in selected if row["passed"]]
         summary.append(
             {
                 "strategy": label,
                 "trials": len(selected),
-                "passes": sum(bool(row["passed"]) for row in selected),
-                "pass_rate_pct": 100.0 * np.mean([bool(row["passed"]) for row in selected]),
+                "passes": sum(row["passed"] for row in selected),
+                "pass_rate_pct": 100.0 * np.mean([row["passed"] for row in selected]),
                 "median_crossing_time_s": float(np.median(crossing)) if crossing else float("nan"),
                 "median_final_progress_mm": float(
-                    np.median([float(row["final_progress_mm"]) for row in selected])
+                    np.median([row["final_progress_mm"] for row in selected])
                 ),
                 "median_input_energy_mj": float(
-                    np.median([float(row["input_energy_mj"]) for row in selected])
+                    np.median([row["input_energy_mj"] for row in selected])
                 ),
-                "worst_peak_stroke_mm": max(float(row["peak_stroke_mm"]) for row in selected),
+                "worst_peak_stroke_mm": max(row["peak_stroke_mm"] for row in selected),
             }
         )
     return summary

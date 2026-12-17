@@ -1,8 +1,8 @@
 # Planar centerline and controller optimization
 
-Phase 3 introduces a planar centerline so that distributed resistance can be
+This study introduces a planar centerline so that distributed resistance is
 derived from explicit path curvature rather than a prescribed sinusoidal load.
-Progress `s` is still a one-dimensional arc-length state. The centerline is
+Progress `s` remains a one-dimensional arc-length state. The centerline is
 defined by a harmonic heading angle, and Cartesian coordinates are obtained by
 integrating its unit tangent:
 
@@ -39,13 +39,8 @@ selected parameters are frozen before evaluation on 16 independently generated
 scenarios using seed `20260914`. Both strategies see the exact same validation
 scenario in each pair.
 
-The selected policy uses 0.48 N maximum amplitude, with a 0.025-0.070 N load
+The selected policy uses 0.48 N maximum amplitude, with a 0.025–0.070 N load
 transition. On the frozen set, it completes 4/16 courses versus 0/16 for the
 fixed 0.40 N policy. Median final progress rises from 134.50 to 147.19 mm, while
 median mechanical input energy rises from 214.08 to 254.46 mJ. Worst internal
-stroke is 3.947 mm, leaving only 0.053 mm to the nominal limit. This narrow
-simulation margin makes the policy unsuitable for direct hardware transfer.
-
-The sample sizes are engineering regression sets, not a basis for statistical,
-biological, safety, or clinical claims. The optimization is deterministic and
-reproducible but only valid for the documented synthetic parameter ranges.
+stroke is 3.947 mm, leaving only 0.053 mm below the nominal 4.00 mm limit.
